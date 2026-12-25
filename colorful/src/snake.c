@@ -1,5 +1,4 @@
-/*
----------------------------------------------------------------------------------------------
+/*-------------------------------------------------------------------------------------------------------
   
      SSSSS  NN   N    AA    K    K  EEEEEE
     S       N N  N   A  A   K   K   E
@@ -7,19 +6,16 @@
          S  N   NN  A    A  K   K   E
     SSSSS   N    N  A    A  K    K  EEEEEE
   
-    아케이드 매직: 컬러풀 콘솔 에디션 수록작 <스네이크>
-    버전 1.00 (알파)
-  
-    2026년 11월 6일 수정
-    준석
+    SNAKE from MAGIC ARCADE: COLORFUL CONSOLE EDITION
+    Version 0.1.2
+    
+    Modified on December 25, 2026
+    by June Sugg
 
----------------------------------------------------------------------------------------------
-*/
+-------------------------------------------------------------------------------------------------------*/
 
-// 보안 경고 방지
 #define _CRT_SECURE_NO_WARNINGS
 
-// Include some necessary libraries.
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -27,7 +23,6 @@
 #include <string.h>
 #include <time.h>
 
-// Windows only
 #ifdef _WIN32
 #include <windows.h>
 #ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
@@ -35,7 +30,6 @@
 #endif
 #endif
 
-// ANSI Macros
 #define ANSI_RESET                 "\033[0m"
 #define ANSI_BOLD                  "\033[01m"
 #define ANSI_ITALIC                "\033[3m"
@@ -75,7 +69,6 @@
 #define ANSI_INVERT_REMOVE         "\033[27m"
 #define ANSI_STRIKEOUT_REMOVE      "\033[29m"
 
-// Custom Macros
 #define DIR_UP           90
 #define DIR_LEFT         180
 #define DIR_DOWN         270
@@ -86,28 +79,22 @@
 #define DIR_BOTTOM_RIGHT 315
 #define OBSTACLE_MAX_QTY 20
 
-// 게임 보드 크기 상한과 버퍼 크기
-// 칸 하나는 ANSI 코드를 포함해 최대 15바이트(뱀 머리: 배경색 5 + 글자색 5 + 문자 1 + 리셋 4)라서 16으로 잡음.
-// 원본의 2048바이트는 35x8 필드(약 2,800바이트)도 담지 못해 매 프레임 버퍼를 넘쳐 썼음.
-#define GAMEBOARD_MIN_W      5
-#define GAMEBOARD_MIN_H      5
-#define GAMEBOARD_MAX_W      64
-#define GAMEBOARD_MAX_H      32
-#define CELL_MAX_BYTES   16
-#define GAMEBOARD_BUF_SIZE   (GAMEBOARD_MAX_W * GAMEBOARD_MAX_H * CELL_MAX_BYTES + GAMEBOARD_MAX_H + 1)
-#define SNAKE_MAX_LENGTH ((GAMEBOARD_MAX_W - 2) * (GAMEBOARD_MAX_H - 2))
+#define GAMEBOARD_MIN_W    5
+#define GAMEBOARD_MIN_H    5
+#define GAMEBOARD_MAX_W    64
+#define GAMEBOARD_MAX_H    32
+#define CELL_MAX_BYTES     16
+#define GAMEBOARD_BUF_SIZE (GAMEBOARD_MAX_W * GAMEBOARD_MAX_H * CELL_MAX_BYTES + GAMEBOARD_MAX_H + 1)
+#define SNAKE_MAX_LENGTH   ((GAMEBOARD_MAX_W - 2) * (GAMEBOARD_MAX_H - 2))
 
-// Other Macros
-#define SEED_BY_TIME     1
-#define SEED_CUSTOM      2
+#define SEED_BY_TIME 1
+#define SEED_CUSTOM  2
 
-// 좌표 구조체
 typedef struct Coordinates {
     int x;
     int y;
 } Coordinates;
 
-// 게임 구조체
 typedef struct Game {
     int snake_length;
     int snake_dir;
@@ -123,15 +110,14 @@ typedef struct Game {
     int gameboard_width;
     int gameboard_height;
     char gameboard[GAMEBOARD_BUF_SIZE];
-    size_t gameboard_len; // 매번 strlen을 사용하는 일을 방지함
+    size_t gameboard_len;
     
     Coordinates spawn_point;
     Coordinates latest_pos;
 
-    const char *message;   // 다음 화면에 보여줄 안내 문구
+    const char *message;
 } Game; 
 
-// 세팅 구조체
 typedef struct Setting {
     int  diff;
     int  mode;
@@ -157,7 +143,6 @@ static const MoveCommand MOVE_COMMANDS[] = {
     { "right", "r",  1,  0, DIR_RIGHT, "MOVING TO THE RIGHT..." },
 };
 
-// Define CUI objects
 const char* wall            = ANSI_COLOR_BG_WHITE " " ANSI_RESET;
 const char* space           = ANSI_COLOR_GRAY     "." ANSI_RESET;
 const char* snake_head      = ANSI_COLOR_BG_YELLOW  ANSI_COLOR_BLACK "O" ANSI_RESET;
@@ -168,23 +153,21 @@ const char* food            = ANSI_COLOR_CYAN "8" ANSI_RESET;
 const char* obstacle        = ANSI_COLOR_BLUE "^" ANSI_RESET;
 const char* fainted         = ANSI_COLOR_RED  "x" ANSI_RESET;
 
-// Variables
 unsigned int seed;
 // TODO: Add something
 
 
 
-/*
----------------------------------------------------------------------------------------------
+
+/*-------------------------------------------------------------------------------------------------------
 
     1.
     SYSTEM FUNCTIONS
 
----------------------------------------------------------------------------------------------
-*/
-/*-------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------*/
+/*-------------------------------------------------------------------------------------------------------
     1-1. Uncategorized
--------------------------------------------------------------------------------------------*/
+-------------------------------------------------------------------------------------------------------*/
 // Clear the screen
 void clear_screen() {
     printf("\033[2J\033[H");
@@ -192,9 +175,9 @@ void clear_screen() {
 /* --- End of 1-1 --- */
 
 
-/*-------------------------------------------------------------------------------------------
+/*-------------------------------------------------------------------------------------------------------
     1-2. Windows Only
--------------------------------------------------------------------------------------------*/
+-------------------------------------------------------------------------------------------------------*/
 static void enable_ansi(void) {
 #ifdef _WIN32
     // 구형 Windows 콘솔에서도 ANSI 이스케이프 실행 보장
@@ -208,18 +191,14 @@ static void enable_ansi(void) {
 /* --- End of 1-2 --- */
 
 
-
-
-/*
----------------------------------------------------------------------------------------------
-    보조 함수
----------------------------------------------------------------------------------------------
-*/
+/*-------------------------------------------------------------------------------------------------------
+    1-3. Board Helpers
+-------------------------------------------------------------------------------------------------------*/
 static bool same_pos(Coordinates a, Coordinates b) {
     return a.x == b.x && a.y == b.y;
 }
+//-------------------------------------------------------------------------------------------------------
 
-// 좌표칸이 뱀이나 장애물(앞에서부터 obstacle_count개)로 차 있는지
 static bool is_occupied(const Game *g, int obstacle_count, int x, int y) {
     for (int i = 0; i < g->snake_length; i++) {
         if (g->snake_pos[i].x == x && g->snake_pos[i].y == y) return true;
@@ -229,8 +208,8 @@ static bool is_occupied(const Game *g, int obstacle_count, int x, int y) {
     }
     return false;
 }
+//-------------------------------------------------------------------------------------------------------
 
-// 벽 안쪽 빈 칸 중 하나를 균등한 확률로 골라 out에 넣으며 빈 칸이 없으면 false 출력
 static bool pick_empty_cell(const Game *g, int obstacle_count, bool keep_spawn_clear, Coordinates *out) {
     int free_count = 0;
     int target = -1;
@@ -257,17 +236,16 @@ static bool pick_empty_cell(const Game *g, int obstacle_count, bool keep_spawn_c
     }
     return false;
 }
+//-------------------------------------------------------------------------------------------------------
 
-// 게임판(gameboard)에 버퍼에 문자열 덧붙이기
 static void gameboard_append(Game *g, const char *str) {
     size_t n = strlen(str);
     if (g->gameboard_len + n >= sizeof(g->gameboard)) return;
     memcpy(g->gameboard + g->gameboard_len, str, n + 1);
     g->gameboard_len += n;
 }
+//-------------------------------------------------------------------------------------------------------
 
-// 좌표에 그릴 모양 하나 고르기 (우선순위: 머리 > 몸 > 장애물 > 먹이 > 벽 > 빈칸)
-// 칸마다 정확히 하나만 반환하므로, 무엇이 겹쳐 있어도 한 줄의 칸 수는 항상 필드 너비와 같음.
 static const char *cell_at(const Game *g, const Setting *s, int x, int y) {
     if (g->snake_pos[0].x == x && g->snake_pos[0].y == y) {
         return g->gameover ? fainted : snake_head;
@@ -286,15 +264,12 @@ static const char *cell_at(const Game *g, const Setting *s, int x, int y) {
 
 
 
-/*
----------------------------------------------------------------------------------------------
+/*-------------------------------------------------------------------------------------------------------
 
     2.
     GAME CONTROL FUNCTIONS
 
----------------------------------------------------------------------------------------------
-*/
-// Initiate the game
+-------------------------------------------------------------------------------------------------------*/
 void init_game(Game *g, Setting *s, int fw, int fh) {
     // Zero out game and state structs to prevent garbage values
     memset(g, 0, sizeof *g);
@@ -334,6 +309,7 @@ void init_game(Game *g, Setting *s, int fw, int fh) {
     g->gameboard_len = 0;
     g->message   = "";
 }
+//-------------------------------------------------------------------------------------------------------
 
 void make_gameboard(Game *g, const Setting *s) {
     g->gameboard[0]  = '\0';
@@ -346,10 +322,12 @@ void make_gameboard(Game *g, const Setting *s) {
         gameboard_append(g, "\n");
     }
 }
+//-------------------------------------------------------------------------------------------------------
 
 void show_gameboard(const Game *g) {
     fputs(g -> gameboard, stdout);
 }
+//-------------------------------------------------------------------------------------------------------
 
 void update_gameboard(Game *g, Setting *s) {
     Coordinates head = g->snake_pos[0];
@@ -374,7 +352,6 @@ void update_gameboard(Game *g, Setting *s) {
 
         // TODO: Update positions of the obstacles
 
-        // Update food position, avoiding the snake and obstacles
         if (!pick_empty_cell(g, s->obstacles_max_qty, false, &g->food_pos)) {
             g->finished   = true;
             g->food_pos.x = 0;
@@ -384,6 +361,7 @@ void update_gameboard(Game *g, Setting *s) {
 
     make_gameboard(g, s);
 }
+//-------------------------------------------------------------------------------------------------------
 
 static bool move_snake(Game *g, int dx, int dy) {
     Coordinates next;
@@ -400,8 +378,8 @@ static bool move_snake(Game *g, int dx, int dy) {
     g->moves += 1;
     return true;
 }
+//-------------------------------------------------------------------------------------------------------
 
-// 게이머의 명령을 받고 처리하는 함수
 void commander(Game *g, int *flag) {
     if (g->message[0] != '\0') printf("%s\n", g->message);
     printf("YOUR POSITION IS... (%d, %d)\n",    g -> snake_pos[0].x, g -> snake_pos[0].y);
@@ -414,7 +392,6 @@ void commander(Game *g, int *flag) {
     printf("WHERE TO GO?: ");
     fflush(stdout);
 
-    // 길이 제한(%49s)으로 버퍼 넘침 방지, 입력이 끝나면(EOF) 무한 루프 대신 종료
     if (scanf("%49s", cmd) != 1) {
         *flag = 1;
         return;
@@ -444,18 +421,18 @@ void commander(Game *g, int *flag) {
 
     g -> message = "!! AN UNKNOWN COMMAND. TRY AGAIN !!";
 }
+//-------------------------------------------------------------------------------------------------------
 
-// Set the seed
 void set_seed(int mode) {
     switch(mode) {
         case SEED_CUSTOM:
-            printf("시드를 입력하십시오: ");
+            printf("ENTER THE SEED: ");
             if (scanf("%u", &seed) != 1) {
                 // Discard the rest of the line
                 int c;
                 while ((c = getchar()) != '\n' && c != EOF) { } 
 
-                printf("입력이 유효하지 않았기 때문에 자동으로 시드가 설정되었습니다.\n");
+                printf("Invalid seed. Using a random one instead.\n");
                 seed = (unsigned int)time(NULL);
             }
         break;
@@ -468,42 +445,38 @@ void set_seed(int mode) {
 
 
 
-/*
----------------------------------------------------------------------------------------------
+/*-------------------------------------------------------------------------------------------------------
 
     3.
     SCENE CONTROL FUNCTIONS
 
----------------------------------------------------------------------------------------------
-*/
+-------------------------------------------------------------------------------------------------------*/
 
 void show_title() {
     clear_screen();
     printf("\n\n\n\n\n\n");
     printf(
         "     SSSSS  NN   N    AA    K    K  EEEEEE\n"
-        "    S       N N  N   A  A   K   K   E\n"
-        "     SSSS   N  N N  AAAAAA  KKKK    EEEEE\n"
-        "         S  N   NN  A    A  K   K   E\n"
+        "    S       N N  N   A  A   K   K   E     \n"
+        "     SSSS   N  N N  AAAAAA  KKKK    EEEEE \n"
+        "         S  N   NN  A    A  K   K   E     \n"
         "    SSSSS   N    N  A    A  K    K  EEEEEE\n"
     );
-    printf("\n-Magic Arcade");
-    printf("\n\n\nCreated by June Saturn");
-    printf("\n\n\n\n\n\n\n\n\n\nType anything and press [Enter] to start: ");
+    printf("\n    Magic Arcade");
+    printf("\n\n\n    Created by June Saturn");
+    printf("\n\n\n\n\n\n\n\n\n\n    Type anything and press [Enter] to start: ");
     int c; while ((c = getchar()) != '\n' && c != EOF) {}
 }
 
 
 
 
-/*
----------------------------------------------------------------------------------------------
+/*-------------------------------------------------------------------------------------------------------
 
     0.
     ENTRY POINT
 
----------------------------------------------------------------------------------------------
-*/
+-------------------------------------------------------------------------------------------------------*/
 #ifndef SNAKE_NO_MAIN
 int main() {
     enable_ansi();

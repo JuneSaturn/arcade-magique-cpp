@@ -7,11 +7,11 @@
          S  U    U  D   D   O    O  K   K   U    U
     SSSSS    UUUU   DDDD     OOOO   K    K   UUUU
   
-    « SUDOKU » DE L'ARCADE MAGIQUE: ÉDITION CONSOLE COLORÉE
-    CODE PROTOTYPE
-  
-    modifié le 11 novembre 2026
-    June Sugg
+    SUDOKU from MAGIC ARCADE: COLORFUL CONSOLE EDITION
+    Prototype Version
+    
+    Modified on November 11, 2026
+    by June Sugg
 
 ---------------------------------------------------------------------------------------------
 */
