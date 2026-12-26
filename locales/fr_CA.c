@@ -175,6 +175,11 @@ const char *const fr_CA[TEXT_COUNT] = {
 
 
 // Snake
+[SNAKE_HOWTOPLAY_0] = "Contrôlez le serpent vers la nourriture en évitant les murs et les obstacles.",
+[SNAKE_HOWTOPLAY_1] = "Chaque bouchée allonge sa queue. Ne la percutez pas!",
+[SNAKE_HOWTOPLAY_2] = "Survivez le plus longtemps possible!",
+[SNAKE_HOWTOPLAY_3] = "\"u\": Aller vers le haut\n\"d\": Aller vers le bas\n\"l\": Aller à gauche\n\"r\": Aller à droite",
+
 [SNAKE_PARAM_HEAD_SHAPE] = "Forme de la tête",
 [SNAKE_PARAM_HEAD_COL] = "Couleur de la tête",
 [SNAKE_PARAM_TAIL_SHAPE] = "Forme de la queue",
@@ -216,8 +221,8 @@ const char *const fr_CA[TEXT_COUNT] = {
 [SUDOKU_SOLUTION_REVEAL_ASK] = "Voulez-vous abandonner cette partie et consulter la solution ? Cela sera comptabilisé comme un abandon.",
 [SUDOKU_SOLUTION_REVEALED] = "Solution affichée",
 
-[SUDOKU_FINISHED] = "FINISHED!",
-[SUDOKU_FINISHED_PLAYAGAIN] = "Would you like to play the same puzzle again?",
+[SUDOKU_FINISHED] = "TERMINÉ!",
+[SUDOKU_FINISHED_PLAYAGAIN] = "Voulez-vous rejouer la même grille?",
 
 
 

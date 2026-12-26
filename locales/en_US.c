@@ -172,6 +172,11 @@ const char *const en_US[TEXT_COUNT] = {
 
 
 // Snake
+[SNAKE_HOWTOPLAY_0] = "Control the snake to food while avoiding walls and obstacles.",
+[SNAKE_HOWTOPLAY_1] = "Each bite makes the tail grow longer. Don't run into it!",
+[SNAKE_HOWTOPLAY_2] = "Survive as long as you can!",
+[SNAKE_HOWTOPLAY_3] = "\"u\": Move up\n\"d\": Move down\n\"l\": Move to the left\n\"r\": Move to the right",
+
 [SNAKE_PARAM_HEAD_SHAPE] = "Head Shape",
 [SNAKE_PARAM_HEAD_COL] = "Head Color",
 [SNAKE_PARAM_TAIL_SHAPE] = "Tail Shape",

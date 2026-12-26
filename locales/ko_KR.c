@@ -52,7 +52,7 @@ const char *const ko_KR[TEXT_COUNT] = {
 
 [LAM_MAGPASS_YOUCAN] = "MagPass에 게임을 저장할 수 있습니다. 저장 기록은 다른 환경과 다른 에디션의 아케이드 매직에서도 불러올 수 있습니다.",
 [LAM_MAGPASS_ACCESS] = "MagPass(저장 기록)을 찾는 중입니다...",
-[LAM_MAGPASS_ACCESS_FAILED_SEARCH] = "저장 기록을 찾지 못했습니다.";
+[LAM_MAGPASS_ACCESS_FAILED_SEARCH] = "저장 기록을 찾지 못했습니다.",
 [LAM_MAGPASS_ACCESS_FAILED_JAMMED] = "파일을 열 수 없습니다. 파일이 저장되지 않습니다.",
 [LAM_MAGPASS_ISSUE] = "새 MagPass 발행",
 [LAM_MAGPASS_ISSUE_NAME] = "이름을 입력하세요.",
@@ -175,6 +175,11 @@ const char *const ko_KR[TEXT_COUNT] = {
 
 
 // Snake
+[SNAKE_HOWTOPLAY_0] = "뱀을 조작하여 장애물과 벽을 피해 먹이를 먹는 게임입니다.",
+[SNAKE_HOWTOPLAY_1] = "먹이를 먹으면 꼬리가 길어집니다. 꼬리에 부딪히면 안 됩니다!",
+[SNAKE_HOWTOPLAY_2] = "오랫동안 살아남으세요!",
+[SNAKE_HOWTOPLAY_3] = "\"u\": Move up\n\"d\": Move down\n\"l\": Move to the left\n\"r\": Move to the right",
+
 [SNAKE_PARAM_HEAD_SHAPE] = "머리 모양",
 [SNAKE_PARAM_HEAD_COL] = "머리 색상",
 [SNAKE_PARAM_TAIL_SHAPE] = "꼬리 모양",
