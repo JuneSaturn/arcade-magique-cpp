@@ -1,0 +1,485 @@
+/*-------------------------------------------------------------------------------------------------------
+  
+     SSSSS  NN   N    AA    K    K  EEEEEE
+    S       N N  N   A  A   K   K   E
+     SSSS   N  N N  AAAAAA  KKKK    EEEEE
+         S  N   NN  A    A  K   K   E
+    SSSSS   N    N  A    A  K    K  EEEEEE
+  
+    SNAKE from MAGIC ARCADE: MONOCHROME CONSOLE EDITION
+    Version 0.1.2
+    
+    Modified on December 25, 2026
+    by June Sugg
+
+-------------------------------------------------------------------------------------------------------*/
+
+#define _CRT_SECURE_NO_WARNINGS
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <ctype.h>
+#include <string.h>
+#include <time.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
+#define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
+#endif
+#endif
+
+#define DIR_UP           90
+#define DIR_LEFT         180
+#define DIR_DOWN         270
+#define DIR_RIGHT        0
+#define DIR_UPPER_LEFT   135
+#define DIR_UPPER_RIGHT  45
+#define DIR_BOTTOM_LEFT  225
+#define DIR_BOTTOM_RIGHT 315
+#define OBSTACLE_MAX_QTY 20
+
+#define GAMEBOARD_MIN_W    5
+#define GAMEBOARD_MIN_H    5
+#define GAMEBOARD_MAX_W    64
+#define GAMEBOARD_MAX_H    32
+#define CELL_MAX_BYTES     16
+#define GAMEBOARD_BUF_SIZE (GAMEBOARD_MAX_W * GAMEBOARD_MAX_H * CELL_MAX_BYTES + GAMEBOARD_MAX_H + 1)
+#define SNAKE_MAX_LENGTH   ((GAMEBOARD_MAX_W - 2) * (GAMEBOARD_MAX_H - 2))
+
+#define SEED_BY_TIME 1
+#define SEED_CUSTOM  2
+
+typedef struct Coordinates {
+    int x;
+    int y;
+} Coordinates;
+
+typedef struct Game {
+    int snake_length;
+    int snake_dir;
+    Coordinates snake_pos[SNAKE_MAX_LENGTH];
+    
+    int score_time;
+    int moves;
+    bool gameover;
+    bool finished;
+    Coordinates food_pos;
+    Coordinates obstacles_pos[OBSTACLE_MAX_QTY];
+    
+    int gameboard_width;
+    int gameboard_height;
+    char gameboard[GAMEBOARD_BUF_SIZE];
+    size_t gameboard_len;
+    
+    Coordinates spawn_point;
+    Coordinates latest_pos;
+
+    const char *message;
+} Game; 
+
+typedef struct Setting {
+    int  diff;
+    int  mode;
+    bool show_border;
+
+    int  evil_snakes_qty;
+    int  obstacles_max_qty;
+    bool obstacles_altered;
+} Setting;
+
+// Move command table
+typedef struct MoveCommand {
+    const char *full;
+    const char *abbr;
+    int dx, dy, dir;
+    const char *msg;
+} MoveCommand;
+
+static const MoveCommand MOVE_COMMANDS[] = {
+    { "up",    "u",  0, -1, DIR_UP,    "MOVING UP..."           },
+    { "down",  "d",  0,  1, DIR_DOWN,  "MOVING DOWN..."         },
+    { "left",  "l", -1,  0, DIR_LEFT,  "MOVING TO THE LEFT..."  },
+    { "right", "r",  1,  0, DIR_RIGHT, "MOVING TO THE RIGHT..." },
+};
+
+const char* wall            = "■";
+const char* space           = ".";
+const char* snake_head      = "O";
+const char* snake_body      = "o";
+const char* evil_snake_head = "V";
+const char* evil_snake_body = "v";
+const char* food            = "8";
+const char* obstacle        = "^";
+const char* fainted         = "x" ;
+
+unsigned int seed;
+// TODO: Add something
+
+
+
+
+/*-------------------------------------------------------------------------------------------------------
+
+    1.
+    SYSTEM FUNCTIONS
+
+-------------------------------------------------------------------------------------------------------*/
+/*-------------------------------------------------------------------------------------------------------
+    1-1. Uncategorized
+-------------------------------------------------------------------------------------------------------*/
+// Clear the screen
+void clear_screen() {
+    printf("\033[2J\033[H");
+}
+/* --- End of 1-1 --- */
+
+
+/*-------------------------------------------------------------------------------------------------------
+    1-2. Windows Only
+-------------------------------------------------------------------------------------------------------*/
+static void enable_ansi(void) {
+#ifdef _WIN32
+    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD mode = 0;
+    if (h != INVALID_HANDLE_VALUE && GetConsoleMode(h, &mode)) {
+        SetConsoleMode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+    }
+#endif
+}
+/* --- End of 1-2 --- */
+
+
+/*-------------------------------------------------------------------------------------------------------
+    1-3. Board Helpers
+-------------------------------------------------------------------------------------------------------*/
+static bool same_pos(Coordinates a, Coordinates b) {
+    return a.x == b.x && a.y == b.y;
+}
+//-------------------------------------------------------------------------------------------------------
+
+static bool is_occupied(const Game *g, int obstacle_count, int x, int y) {
+    for (int i = 0; i < g->snake_length; i++) {
+        if (g->snake_pos[i].x == x && g->snake_pos[i].y == y) return true;
+    }
+    for (int i = 0; i < obstacle_count; i++) {
+        if (g->obstacles_pos[i].x == x && g->obstacles_pos[i].y == y) return true;
+    }
+    return false;
+}
+//-------------------------------------------------------------------------------------------------------
+
+static bool pick_empty_cell(const Game *g, int obstacle_count, bool keep_spawn_clear, Coordinates *out) {
+    int free_count = 0;
+    int target = -1;
+
+    for (int pass = 0; pass < 2; pass++) {
+        int index = 0;
+        for (int y = 2; y <= g->gameboard_height - 1; y++) {
+            for (int x = 2; x <= g->gameboard_width - 1; x++) {
+                if (is_occupied(g, obstacle_count, x, y)) continue;
+                if (keep_spawn_clear &&
+                    abs(x - g->spawn_point.x) + abs(y - g->spawn_point.y) <= 1) continue;
+
+                if (pass == 0) {
+                    free_count++;
+                } else if (index++ == target) {
+                    out->x = x;
+                    out->y = y;
+                    return true;
+                }
+            }
+        }
+        if (free_count == 0) return false;
+        target = rand() % free_count;
+    }
+    return false;
+}
+//-------------------------------------------------------------------------------------------------------
+
+static void gameboard_append(Game *g, const char *str) {
+    size_t n = strlen(str);
+    if (g->gameboard_len + n >= sizeof(g->gameboard)) return;
+    memcpy(g->gameboard + g->gameboard_len, str, n + 1);
+    g->gameboard_len += n;
+}
+//-------------------------------------------------------------------------------------------------------
+
+static const char *cell_at(const Game *g, const Setting *s, int x, int y) {
+    if (g->snake_pos[0].x == x && g->snake_pos[0].y == y) {
+        return g->gameover ? fainted : snake_head;
+    }
+    for (int k = 1; k < g->snake_length; k++) {
+        if (g->snake_pos[k].x == x && g->snake_pos[k].y == y) return snake_body;
+    }
+    for (int k = 0; k < s->obstacles_max_qty; k++) {
+        if (g->obstacles_pos[k].x == x && g->obstacles_pos[k].y == y) return obstacle;
+    }
+    if (g->food_pos.x == x && g->food_pos.y == y) return food;
+    if (y == 1 || y == g->gameboard_height || x == 1 || x == g->gameboard_width) return wall;
+    return space;
+}
+
+
+
+
+/*-------------------------------------------------------------------------------------------------------
+
+    2.
+    GAME CONTROL FUNCTIONS
+
+-------------------------------------------------------------------------------------------------------*/
+void init_game(Game *g, Setting *s, int fw, int fh) {
+    // Zero out game and state structs to prevent garbage values
+    memset(g, 0, sizeof *g);
+    memset(s, 0, sizeof *s);
+
+    if (fw < GAMEBOARD_MIN_W) fw = GAMEBOARD_MIN_W;
+    if (fw > GAMEBOARD_MAX_W) fw = GAMEBOARD_MAX_W;
+    if (fh < GAMEBOARD_MIN_H) fh = GAMEBOARD_MIN_H;
+    if (fh > GAMEBOARD_MAX_H) fh = GAMEBOARD_MAX_H;
+
+    g -> snake_length = 1;
+    g -> gameover = false;
+    
+    g -> gameboard_width  = fw;
+    g -> gameboard_height = fh;
+    
+    g -> spawn_point.x  = rand() % (fw - 2) + 2;
+    g -> spawn_point.y  = rand() % (fh - 2) + 2;
+    g -> snake_pos[0]   = g -> spawn_point;
+    g -> latest_pos     = g -> spawn_point;
+
+    s -> show_border       = true;
+    s -> obstacles_max_qty = 5;
+    s -> obstacles_altered = false;
+    if (s->obstacles_max_qty > OBSTACLE_MAX_QTY) s->obstacles_max_qty = OBSTACLE_MAX_QTY;
+
+    for(int i = 0; i < (s -> obstacles_max_qty); i++) {
+        if (!pick_empty_cell(g, i, true, &(g -> obstacles_pos[i]))) {
+            s->obstacles_max_qty = i;
+            break;
+        }
+    }
+
+    pick_empty_cell(g, s->obstacles_max_qty, false, &g->food_pos);
+
+    g->gameboard[0]  = '\0';
+    g->gameboard_len = 0;
+    g->message   = "";
+}
+//-------------------------------------------------------------------------------------------------------
+
+void make_gameboard(Game *g, const Setting *s) {
+    g->gameboard[0]  = '\0';
+    g->gameboard_len = 0;
+
+    for (int y = 1; y <= g->gameboard_height; y++) {
+        for (int x = 1; x <= g->gameboard_width; x++) {
+            gameboard_append(g, cell_at(g, s, x, y));
+        }
+        gameboard_append(g, "\n");
+    }
+}
+//-------------------------------------------------------------------------------------------------------
+
+void show_gameboard(const Game *g) {
+    fputs(g -> gameboard, stdout);
+}
+//-------------------------------------------------------------------------------------------------------
+
+void update_gameboard(Game *g, Setting *s) {
+    Coordinates head = g->snake_pos[0];
+
+    if (head.x <= 1 || head.x >= g->gameboard_width || head.y <= 1 || head.y >= g->gameboard_height) {
+        g->gameover = true;
+    }
+
+    for (int i = 1; i < g->snake_length; i++) {
+        if (same_pos(head, g->snake_pos[i])) g->gameover = true;
+    }
+
+    for (int i = 0; i < s->obstacles_max_qty; i++) {
+        if (same_pos(head, g->obstacles_pos[i])) g->gameover = true;
+    }
+
+    if (!g->gameover && same_pos(head, g->food_pos)) {
+        if (g->snake_length < SNAKE_MAX_LENGTH) {
+            g->snake_pos[g->snake_length] = g->snake_pos[g->snake_length - 1];
+            g->snake_length += 1;
+        }
+
+        // TODO: Update positions of the obstacles
+
+        if (!pick_empty_cell(g, s->obstacles_max_qty, false, &g->food_pos)) {
+            g->finished   = true;
+            g->food_pos.x = 0;
+            g->food_pos.y = 0;
+        }
+    }
+
+    make_gameboard(g, s);
+}
+//-------------------------------------------------------------------------------------------------------
+
+static bool move_snake(Game *g, int dx, int dy) {
+    Coordinates next;
+    next.x = g->snake_pos[0].x + dx;
+    next.y = g->snake_pos[0].y + dy;
+
+    if (g->snake_length >= 2 && same_pos(next, g->snake_pos[1])) return false;
+
+    g->latest_pos = g->snake_pos[0];
+    for (int i = g->snake_length - 1; i >= 1; i--) {
+        g->snake_pos[i] = g->snake_pos[i - 1];
+    }
+    g->snake_pos[0] = next;
+    g->moves += 1;
+    return true;
+}
+//-------------------------------------------------------------------------------------------------------
+
+void commander(Game *g, int *flag) {
+    if (g->message[0] != '\0') printf("%s\n", g->message);
+    printf("YOUR POSITION IS... (%d, %d)\n",    g -> snake_pos[0].x, g -> snake_pos[0].y);
+    printf("YOUR LATEST POSITION: (%d, %d)\n",  g -> latest_pos.x,   g -> latest_pos.y);
+    printf("LENGTH: %d\n",                      g -> snake_length);
+    printf("FOOD: (%d, %d)\n",                  g -> food_pos.x,     g -> food_pos.y);
+    printf("DIR: %d / MOVES: %d\n",             g -> snake_dir,      g -> moves);
+    
+    char cmd[50];
+    printf("WHERE TO GO?: ");
+    fflush(stdout);
+
+    if (scanf("%49s", cmd) != 1) {
+        *flag = 1;
+        return;
+    }
+    
+    for (int i = 0; cmd[i] != '\0'; i++) {
+        cmd[i] = (char)tolower((unsigned char)cmd[i]);
+    }
+
+    for (size_t i = 0; i < sizeof(MOVE_COMMANDS) / sizeof(MOVE_COMMANDS[0]); i++) {
+        const MoveCommand *c = &MOVE_COMMANDS[i];
+        if (strcmp(cmd, c->full) == 0 || strcmp(cmd, c->abbr) == 0) {
+            if (move_snake(g, c->dx, c->dy)) {
+                g->snake_dir = c->dir;
+                g->message   = c->msg;
+            } else {
+                g->message = "!! YOU CAN'T TURN BACK !!";
+            }
+            return;
+        }
+    }
+
+    if (strcmp(cmd, "back") == 0 || strcmp(cmd, "exit") == 0 || strcmp(cmd, "quit") == 0) {
+        *flag = 1;
+        return;
+    }
+
+    g -> message = "!! AN UNKNOWN COMMAND. TRY AGAIN !!";
+}
+//-------------------------------------------------------------------------------------------------------
+
+void set_seed(int mode) {
+    switch(mode) {
+        case SEED_CUSTOM:
+            printf("ENTER THE SEED: ");
+            if (scanf("%u", &seed) != 1) {
+                // Discard the rest of the line
+                int c;
+                while ((c = getchar()) != '\n' && c != EOF) { } 
+
+                printf("Invalid seed. Using a random one instead.\n");
+                seed = (unsigned int)time(NULL);
+            }
+        break;
+        case SEED_BY_TIME:
+            seed = (unsigned int)time(NULL);
+        break;
+    }
+}
+
+
+
+
+/*-------------------------------------------------------------------------------------------------------
+
+    3.
+    SCENE CONTROL FUNCTIONS
+
+-------------------------------------------------------------------------------------------------------*/
+
+void show_title() {
+    clear_screen();
+    printf("\n\n\n\n\n\n");
+    printf(
+        "     SSSSS  NN   N    AA    K    K  EEEEEE\n"
+        "    S       N N  N   A  A   K   K   E     \n"
+        "     SSSS   N  N N  AAAAAA  KKKK    EEEEE \n"
+        "         S  N   NN  A    A  K   K   E     \n"
+        "    SSSSS   N    N  A    A  K    K  EEEEEE\n"
+    );
+    printf("\n    Magic Arcade");
+    printf("\n\n\n    Created by June Saturn");
+    printf("\n\n\n\n\n\n\n\n\n\n    Type anything and press [Enter] to start: ");
+    int c; while ((c = getchar()) != '\n' && c != EOF) {}
+}
+
+
+
+
+/*-------------------------------------------------------------------------------------------------------
+
+    0.
+    ENTRY POINT
+
+-------------------------------------------------------------------------------------------------------*/
+#ifndef SNAKE_NO_MAIN
+int main() {
+    enable_ansi();
+
+    // Set the seed for random number generation
+    set_seed(SEED_BY_TIME);
+
+    // Seed the random number generator
+    srand(seed);
+    
+    // Title screen
+    show_title();
+
+    // Define game and setting structs, then initialize
+    Game game;
+    Setting setting;
+    init_game(&game, &setting, 35, 8);
+    
+    int flag = 0;
+    while(1) {
+        // Clear the screen
+        clear_screen();
+        
+        // Refresh the game board after handling collisions & food
+        update_gameboard(&game, &setting);
+        show_gameboard(&game);
+        
+        // If game over
+        if (game.gameover) {
+            printf("\nGAME OVER");
+            break;
+        }
+        if (game.finished) {
+            printf("\nFINISHED\nTHE END");
+            break;
+        }
+        
+        // Wait for the command
+        commander(&game, &flag);
+        if (flag == 1) break;
+    }
+
+    // End the program
+    return 0;
+}
+#endif
