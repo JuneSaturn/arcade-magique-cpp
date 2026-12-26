@@ -1,5 +1,5 @@
 # Magic Arcade: Colorful Console Edition
-A minigame bundle that runs in the terminal with **ANSI colors**, written in C and part of the [Magic Arcade](https://github.com/JuneSaturn/arcade-magique) project. ANSI colors supported.
+A minigame bundle that runs in the terminal with **ANSI colors**, written in C and part of the [Magic Arcade](https://github.com/JuneSaturn/arcade-magique) project.
 
 This edition is in early development. Only **Snake** is currently playable, in a turn-based mode where you type commands to control the snake.
 

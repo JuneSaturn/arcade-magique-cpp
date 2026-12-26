@@ -11,4 +11,9 @@ These projects are in early development.
 | Monochrome Console Edition                                                                      | ⌛ PLANNED  |
 
 ## Build
-You need CMake 3.21 or later and a C11 compiler.
+#### Snake
+For macOS and Linux:
+``` bash
+cc -std=c11 colorful/src/snake.c -o snake
+./snake
+```
