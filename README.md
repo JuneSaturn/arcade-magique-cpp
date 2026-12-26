@@ -5,10 +5,10 @@ These projects are in early development.
 
 ## Editions
 
-| Edition | Status |
-|---|---|
+| Edition                                                                                         | Status     |
+| ----------------------------------------------------------------------------------------------- | ---------- |
 | [Colorful Console Edition](https://github.com/JuneSaturn/arcade-magique-cpp/tree/main/colorful) | 🧪 TESTING |
-| Monochrome Console Edition | ⌛ PLANNED |
+| Monochrome Console Edition                                                                      | ⌛ PLANNED  |
 
-## How to Build?
+## Build
 You need CMake 3.21 or later and a C11 compiler.
