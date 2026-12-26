@@ -1,4 +1,3 @@
-#pragma once
 #include "locale.h"
 
 const char *const en_GB[TEXT_COUNT] = {

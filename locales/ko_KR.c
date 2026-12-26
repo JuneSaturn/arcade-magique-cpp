@@ -1,4 +1,3 @@
-#pragma once
 #include "locale.h"
 
 const char *const ko_KR[TEXT_COUNT] = {

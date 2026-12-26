@@ -1,4 +1,3 @@
-#pragma once
 #include "locale.h"
 
 const char *const fr_FR[TEXT_COUNT] = {
