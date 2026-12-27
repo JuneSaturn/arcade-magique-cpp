@@ -179,7 +179,7 @@ typedef struct Setting {
 FILE* fp = NULL;
 
 // Language
-Locale locale = KO_KR;
+Locale locale = EN_US;
 
 // Caches for the generator
 // *_used[row/column/subgrid index][number 0-9, index 0 unused]; cell_used is [column][row][number]
@@ -230,6 +230,9 @@ void clear_screen() {
 -------------------------------------------------------------------------------------------*/
 static void enable_ansi(void) {
 #ifdef _WIN32
+    // Print UTF-8 text correctly
+    SetConsoleOutputCP(CP_UTF8);
+
     // Make older Windows consoles interpret ANSI escape codes as well
     HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD mode = 0;
@@ -275,7 +278,9 @@ void key_init() {
     tcsetattr(0, TCSANOW, &t);
 }
 
-void key_end() { tcsetattr(0, TCSANOW, &orig); }
+void key_end() { 
+    tcsetattr(0, TCSANOW, &orig);
+}
 
 int key_get() {
     unsigned char c, s[2];
@@ -357,7 +362,7 @@ void file_writing_start() {
 
     // Build the file name from the time
     char filename[100];
-    strftime(filename, sizeof(filename), "%m-%d-%Y_%H%M%S.txt", t);
+    strftime(filename, sizeof(filename), "%Y-%m-%d_%H%M%S.txt", t);
 
     // Open the file in write ("w") mode
     fp = fopen(filename, "w");
@@ -594,7 +599,7 @@ void generate_grid(Cell grid[9][9]) {
                 }
             }
 
-            printf("판을 재생성했습니다.\n");
+            printf("Grid recreated.\n");
         }
 
         // Otherwise, backtrack normally
@@ -618,7 +623,7 @@ void generate_grid(Cell grid[9][9]) {
             // Safety check; it is always true here, so this if can be removed
             if(backtracked_row >= 0 && backtracked_column >= 0) {
                 // Remove the number from that cell
-                printf("한 칸 백트래킹...\n");
+                printf("Backtracking one cell...\n");
                 remove_number(backtracked_row, backtracked_column, grid[backtracked_column][backtracked_row].answer, grid);
             }
             
@@ -648,6 +653,9 @@ void game_controller(Game *g, Setting *s, uint8_t *flag) {
 
     int key = key_get();
 
+    // Wait until a key is pressed
+    while ((key = key_get()) == 0) {
+    }
 
 }
 /* --- End of 2-5 --- */
@@ -694,14 +702,14 @@ void login() {
         fp = NULL;
 
         if (ok) {
-            printf("\n[SYSTEM] MagPass Loaded. Welcome, %s.\n", user.name);
+            printf("\n[SYSTEM] Save data loaded. Welcome, %s.\n", user.name);
             return;
         }
 
         // If reading failed
         free(user.name);
         user.name = NULL;
-        printf("\n\aYou should create a new MagPass.\n");
+        printf("\n\aYou should create a new save data.\n");
 
     }
 
@@ -710,11 +718,12 @@ void login() {
     //-----------------------------------------------------------------------------------
     user.name = (char *)malloc(100 * sizeof(char));
     if (user.name == NULL) {
-        printf("메모리 할당 실패\n");
+        printf("[SYSTEM] Memory allocation failed.\n");
         return;
     }
 
     printf("%s", locale_get(locale, LAM_MAGPASS_ISSUE_NAME));
+    printf("\n: ");
     if (fgets(user.name, 100, stdin) == NULL) {
         strcpy(user.name, "PLAYER");
     }
@@ -792,9 +801,15 @@ void show_title() {
     printf("\n    Magic Arcade");
     printf("\n\n\n    Created by June Saturn");
     printf("\n\n\n\n\n\n\n\n\n\n%s", locale_get(locale, LAM_TOSTART));
+    
+    key_init();
     while(1) {
-
+        int key = key_get();
+        if (key == ' ' || key == '\r' || key == '\n') {
+            break;
+        }
     }
+    key_end();
 }
 
 void show_help() {
