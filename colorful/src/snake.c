@@ -7,7 +7,7 @@
     SSSSS   N    N  A    A  K    K  EEEEEE
   
     SNAKE from MAGIC ARCADE: COLORFUL CONSOLE EDITION
-    Version 0.1.2
+    Version 0.1.3
     
     Modified on December 27, 2026
     by June Sugg
@@ -16,6 +16,9 @@
 
 // Suppress MSVC security warnings
 #define _CRT_SECURE_NO_WARNINGS
+
+// Make usleep() available on Linux with -std=c11
+#define _DEFAULT_SOURCE
 
 // Include the required headers
 #include <stdio.h>
@@ -83,7 +86,7 @@
 #define ANSI_STRIKEOUT_REMOVE      "\033[29m"
 
 // System
-#define THIS_VERSION     "v0.1.2"
+#define THIS_VERSION     "v0.1.3"
 
 // Units
 #define DIR_UP           90
@@ -437,17 +440,25 @@ static bool move_snake(Game *g, int dx, int dy) {
     }
     g->snake_pos[0] = next;
     g->moves += 1;
+
     return true;
 }
 //-------------------------------------------------------------------------------------------------------
 
 void commander(Game *g, int *flag) {
-    if (g->message[0] != '\0') printf("%s\n", g->message);
-    printf("YOUR POSITION: (%d, %d)\n",    g -> snake_pos[0].x, g -> snake_pos[0].y);
+    if (g->message[0] != '\0') printf("%s\n",   g->message);
+    printf("YOUR POSITION: (%d, %d)\n",         g -> snake_pos[0].x, g -> snake_pos[0].y);
     printf("YOUR LATEST POSITION: (%d, %d)\n",  g -> latest_pos.x,   g -> latest_pos.y);
     printf("LENGTH: %d\n",                      g -> snake_length);
-    printf("FOOD POSITION: (%d, %d)\n",                  g -> food_pos.x,     g -> food_pos.y);
+    printf("FOOD POSITION: (%d, %d)\n",         g -> food_pos.x,     g -> food_pos.y);
     printf("DIR: %d / MOVES: %d\n",             g -> snake_dir,      g -> moves);
+    printf("________________________________________________\n");
+    printf("   [W]   \n");
+    printf("[A][S][D]\n");
+    printf("             < MAKE SURE [CAPS LOCK] IS OFF >\n");
+    printf("   [Z]   \n");
+    printf("[Q][S][D]\n");
+    printf(" TO MOVE");
 
     int key;
     key_init();
@@ -465,11 +476,11 @@ void commander(Game *g, int *flag) {
     int dy = 0;
 
     switch(key) {
-        case 'w':
+        case 'w': case 'z':
             next = DIR_UP;
             dy = -1;
         break;
-        case 'a':
+        case 'a': case 'q':
             next = DIR_LEFT;
             dx = -1;
         break;
@@ -481,12 +492,14 @@ void commander(Game *g, int *flag) {
             next = DIR_RIGHT;
             dx = 1;
         break;
+        /*
         case 'q':
             *flag = 1;
             return;
         break;
+        */
         default:
-        break;
+        return;
     }
 
     if (move_snake(g, dx, dy)) {
@@ -506,13 +519,13 @@ void commander(Game *g, int *flag) {
 void set_seed(int mode) {
     switch(mode) {
         case SEED_CUSTOM:
-            printf("ENTER THE SEED: ");
+            printf("%s\n: ", locale_get(locale, LAM_SEEDCUSTOM));
             if (scanf("%u", &seed) != 1) {
                 // Discard the rest of the line
                 int c;
                 while ((c = getchar()) != '\n' && c != EOF) { } 
 
-                printf("Invalid seed. Using a random one instead.\n");
+                printf("%s\n", locale_get(locale, LAM_SEEDINVALID));
                 seed = (unsigned int)time(NULL);
             }
         break;
@@ -545,7 +558,7 @@ void show_title() {
     );
     printf("\n    %s", THIS_VERSION);
     printf("%s", ANSI_RESET);
-    printf("\n\n\n\n    Magic Arcade");
+    printf("\n\n\n\n    %s", locale_get(locale, LAM_TITLE));
     printf("\n\n    Created by June Saturn");
     printf("\n\n\n\n\n\n\n\n\n\n%s", locale_get(locale, LAM_TOSTART));
     
@@ -557,6 +570,21 @@ void show_title() {
         }
     }
     key_end();
+}
+
+void show_gameend(Game *g) {
+
+    printf("\n\nPRESS [SPACE] OR [ENTER] TO QUIT");
+
+    key_init();
+    while(1) {
+        int key = key_get();
+        if (key == ' ' || key == '\r' || key == '\n') {
+            break;
+        }
+    }
+    key_end();
+
 }
 
 
@@ -609,6 +637,8 @@ int main() {
         commander(&game, &flag);
         if (flag == 1) break;
     }
+
+    show_gameend(&game);
 
     // End the program
     return 0;
