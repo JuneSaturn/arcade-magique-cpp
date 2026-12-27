@@ -26,7 +26,7 @@
 #include <time.h>
 #include <stdbool.h>
 #include <string.h>
-#include "locales/locale.h"
+#include "../../locales/locale.h"
 
 // Platform-specific headers (Windows / macOS, Linux)
 #ifdef _WIN32
@@ -317,7 +317,7 @@ void set_seed(Game* g, int mode) {
     switch(mode) {
         case SEED_CUSTOM:
             printf("Enter the seed: ");
-            if (scanf("%u", g -> seed) != 1) {
+            if (scanf("%u", &g -> seed) != 1) {
                 // Discard the rest of the line
                 int c;
                 while ((c = getchar()) != '\n' && c != EOF) { } 
