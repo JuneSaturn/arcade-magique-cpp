@@ -147,21 +147,6 @@ typedef struct Setting {
     bool obstacles_altered;
 } Setting;
 
-// Move command table
-typedef struct MoveCommand {
-    const char *full;
-    const char *abbr;
-    int dx, dy, dir;
-    const char *msg;
-} MoveCommand;
-
-static const MoveCommand MOVE_COMMANDS[] = {
-    { "up",    "w",  0, -1, DIR_UP,    "MOVING UP..."           },
-    { "down",  "s",  0,  1, DIR_DOWN,  "MOVING DOWN..."         },
-    { "left",  "a", -1,  0, DIR_LEFT,  "MOVING TO THE LEFT..."  },
-    { "right", "d",  1,  0, DIR_RIGHT, "MOVING TO THE RIGHT..." },
-};
-
 const char* wall            = ANSI_COLOR_BG_WHITE " " ANSI_RESET;
 const char* space           = ANSI_COLOR_GRAY     "." ANSI_RESET;
 const char* snake_head      = ANSI_COLOR_BG_YELLOW  ANSI_COLOR_BLACK "O" ANSI_RESET;
@@ -458,44 +443,63 @@ static bool move_snake(Game *g, int dx, int dy) {
 
 void commander(Game *g, int *flag) {
     if (g->message[0] != '\0') printf("%s\n", g->message);
-    printf("YOUR POSITION IS... (%d, %d)\n",    g -> snake_pos[0].x, g -> snake_pos[0].y);
+    printf("YOUR POSITION: (%d, %d)\n",    g -> snake_pos[0].x, g -> snake_pos[0].y);
     printf("YOUR LATEST POSITION: (%d, %d)\n",  g -> latest_pos.x,   g -> latest_pos.y);
     printf("LENGTH: %d\n",                      g -> snake_length);
-    printf("FOOD: (%d, %d)\n",                  g -> food_pos.x,     g -> food_pos.y);
+    printf("FOOD POSITION: (%d, %d)\n",                  g -> food_pos.x,     g -> food_pos.y);
     printf("DIR: %d / MOVES: %d\n",             g -> snake_dir,      g -> moves);
-    
-    char cmd[50];
-    printf("WHERE TO GO?: ");
-    fflush(stdout);
 
-    if (scanf("%49s", cmd) != 1) {
-        *flag = 1;
-        return;
+    int key;
+    key_init();
+    while ((key = key_get()) == 0) {
+    #ifdef _WIN32
+        Sleep(10);
+    #else
+        usleep(10000);
+    #endif
     }
-    
-    for (int i = 0; cmd[i] != '\0'; i++) {
-        cmd[i] = (char)tolower((unsigned char)cmd[i]);
-    }
+    key_end();
 
-    for (size_t i = 0; i < sizeof(MOVE_COMMANDS) / sizeof(MOVE_COMMANDS[0]); i++) {
-        const MoveCommand *c = &MOVE_COMMANDS[i];
-        if (strcmp(cmd, c->full) == 0 || strcmp(cmd, c->abbr) == 0) {
-            if (move_snake(g, c->dx, c->dy)) {
-                g->snake_dir = c->dir;
-                g->message   = c->msg;
-            } else {
-                g->message = "!! YOU CAN'T TURN BACK !!";
-            }
+    int next = DIR_UP;
+    int dx = 0;
+    int dy = 0;
+
+    switch(key) {
+        case 'w':
+            next = DIR_UP;
+            dy = -1;
+        break;
+        case 'a':
+            next = DIR_LEFT;
+            dx = -1;
+        break;
+        case 's':
+            next = DIR_DOWN;
+            dy = 1;
+        break;
+        case 'd':
+            next = DIR_RIGHT;
+            dx = 1;
+        break;
+        case 'q':
+            *flag = 1;
             return;
-        }
+        break;
+        default:
+        break;
     }
 
-    if (strcmp(cmd, "back") == 0 || strcmp(cmd, "exit") == 0 || strcmp(cmd, "quit") == 0) {
-        *flag = 1;
-        return;
+    if (move_snake(g, dx, dy)) {
+        g->snake_dir = next;
+        g->message = "";
     }
-
-    g -> message = "!! AN UNKNOWN COMMAND. TRY AGAIN !!";
+    else {
+        g->message = "!! YOU CAN'T TURN BACK !!";
+    }
+    
+    dx = 0;
+    dy = 0;
+        
 }
 //-------------------------------------------------------------------------------------------------------
 
