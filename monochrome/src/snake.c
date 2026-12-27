@@ -141,6 +141,7 @@ void clear_screen() {
 -------------------------------------------------------------------------------------------------------*/
 static void enable_ansi(void) {
 #ifdef _WIN32
+    // Make older Windows consoles interpret ANSI escape codes as well
     HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD mode = 0;
     if (h != INVALID_HANDLE_VALUE && GetConsoleMode(h, &mode)) {
@@ -422,7 +423,7 @@ void show_title() {
         "         S  N   NN  A    A  K   K   E     \n"
         "    SSSSS   N    N  A    A  K    K  EEEEEE\n"
     );
-    printf("\n    Magic Arcade");
+    printf("\n    Magic Arcade: Monochrome Console Edition");
     printf("\n\n\n    Created by June Saturn");
     printf("\n\n\n\n\n\n\n\n\n\n    Type anything and press [Enter] to start: ");
     int c; while ((c = getchar()) != '\n' && c != EOF) {}
