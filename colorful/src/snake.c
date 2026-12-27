@@ -180,7 +180,7 @@ void clear_screen() {
 -------------------------------------------------------------------------------------------------------*/
 static void enable_ansi(void) {
 #ifdef _WIN32
-    // 구형 Windows 콘솔에서도 ANSI 이스케이프 실행 보장
+    // Make older Windows consoles interpret ANSI escape codes as well
     HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD mode = 0;
     if (h != INVALID_HANDLE_VALUE && GetConsoleMode(h, &mode)) {
