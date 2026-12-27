@@ -5,9 +5,9 @@ This edition is in early development. Only **Snake** is currently playable, in a
 
 ## Games
 
-| Game        | Status                     |
-| ----------- | -------------------------- |
-| Minesweeper | ⌛ PLANNED                  |
-| Old Maid    | ⌛ PLANNED                  |
-| Snake       | 🧪 TESTING (version 0.1.2) |
-| Sudoku      | 🛠️ WIP                    |
+| Game | Status |
+| --- | --- |
+| Minesweeper | ⌛ PLANNED |
+| Old Maid | ⌛ PLANNED |
+| Snake | 🧪 TESTING (version 0.1.2) |
+| Sudoku | 🛠️ WIP |
