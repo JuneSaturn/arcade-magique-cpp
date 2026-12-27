@@ -5,15 +5,22 @@ These projects are in early development.
 
 ## Editions
 
-| Edition                                                                                         | Status     |
-| ----------------------------------------------------------------------------------------------- | ---------- |
+| Edition | Status |
+| --- | --- |
 | [Colorful Console Edition](https://github.com/JuneSaturn/arcade-magique-cpp/tree/main/colorful) | 🧪 TESTING |
-| Monochrome Console Edition                                                                      | ⌛ PLANNED  |
+| Monochrome Console Edition | ⌛ PLANNED  |
 
 ## Build
 #### Snake
-For macOS and Linux:
+**For macOS and Linux:**
 ``` bash
 cc -std=c11 colorful/src/snake.c -o snake
 ./snake
 ```
+
+**For Windows (not tested yet):**
+``` powershell
+gcc -std=c11 colorful/src/snake.c -o snake.exe
+.\snake.exe
+```
+Replace `gcc` with `clang` if you use Clang.
