@@ -1,3 +1,5 @@
+• ![Snake](.github/images/snake-colorful.gif)
+
 # Magic Arcade: Console Editions
 Minigame bundles that run in the terminal, written in C and part of the [Magic Arcade](https://github.com/JuneSaturn/arcade-magique) project.
 
@@ -18,8 +20,8 @@ cc -std=c11 colorful/src/snake.c -o snake
 ./snake
 ```
 
-**For Windows (not tested yet):**
-``` powershell
+**For Windows:**
+``` shell
 gcc -std=c11 colorful/src/snake.c -o snake.exe
 .\snake.exe
 ```
