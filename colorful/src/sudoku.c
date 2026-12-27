@@ -1,5 +1,4 @@
-/*
----------------------------------------------------------------------------------------------
+/*---------------------------------------------------------------------------------------------
   
      SSSSS  U    U  DDDD     OOOO   K    K  U    U
     S       U    U  D   D   O    O  K   K   U    U
@@ -10,11 +9,10 @@
     SUDOKU from MAGIC ARCADE: COLORFUL CONSOLE EDITION
     Prototype Version
     
-    Modified on November 11, 2026
+    Modified on December 27, 2026
     by June Sugg
 
----------------------------------------------------------------------------------------------
-*/
+---------------------------------------------------------------------------------------------*/
 
 // Suppress MSVC security warnings
 #define _CRT_SECURE_NO_WARNINGS
@@ -22,10 +20,10 @@
 // Include the required headers
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdint.h>
-#include <time.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <string.h>
+#include <time.h>
 #include "../../locales/locale.h"
 
 // Platform-specific headers (Windows / macOS, Linux)
@@ -85,6 +83,7 @@
 #define ANSI_STRIKEOUT_REMOVE      "\033[29m"
 
 // System
+#define THIS_VERSION     "PROTOTYPE"
 #define FLAG_GAMESTOP    1
 #define FLAG_GAMEERROR   404
 #define DIFF_EASY        1
@@ -575,7 +574,7 @@ void generate_grid(Cell grid[9][9]) {
             while_idx++;
             
             // Debug message
-            printf("Number placed ----> %d\n", grid[column][row].answer);
+            printf("Number placed -> %d\n", grid[column][row].answer);
 
             // Skip the backtracking code below
             continue;
@@ -599,7 +598,7 @@ void generate_grid(Cell grid[9][9]) {
                 }
             }
 
-            printf("Grid recreated.\n");
+            printf("Grid regenerated.\n");
         }
 
         // Otherwise, backtrack normally
@@ -674,7 +673,6 @@ void game_controller(Game *g, Setting *s, uint8_t *flag) {
 
 void login() {
     printf("\n%s\n", locale_get(locale, LAM_MAGPASS_ACCESS));
-    printf("\n%s\n", locale_get(locale, LAM_MAGPASS_ACCESS_FAILED_SEARCH));
 
     // Try to open the save file
     fp = fopen("savedata.dat", "rb");
@@ -722,7 +720,7 @@ void login() {
         return;
     }
 
-    printf("%s", locale_get(locale, LAM_MAGPASS_ISSUE_NAME));
+    printf("\n%s", locale_get(locale, LAM_MAGPASS_ISSUE_NAME));
     printf("\n: ");
     if (fgets(user.name, 100, stdin) == NULL) {
         strcpy(user.name, "PLAYER");
@@ -797,9 +795,10 @@ void show_title() {
         "         S  U    U  D   D   O    O  K   K   U    U\n"
         "    SSSSS    UUUU   DDDD     OOOO   K    K   UUUU \n"
     );
+    printf("\n    %s", THIS_VERSION);
     printf("%s", ANSI_RESET);
-    printf("\n    Magic Arcade");
-    printf("\n\n\n    Created by June Saturn");
+    printf("\n\n\n\n    Magic Arcade");
+    printf("\n\n    Created by June Saturn");
     printf("\n\n\n\n\n\n\n\n\n\n%s", locale_get(locale, LAM_TOSTART));
     
     key_init();
