@@ -1,4 +1,4 @@
-• ![Snake](.github/images/snake-colorful.gif)
+![Snake](.github/images/snake-colorful.gif)
 
 # Magic Arcade: Console Editions
 Minigame bundles that run in the terminal, written in C and part of the [Magic Arcade](https://github.com/JuneSaturn/arcade-magique) project.
@@ -13,7 +13,8 @@ These projects are in early development.
 | Monochrome Console Edition | ⌛ PLANNED  |
 
 ## Build
-#### Snake
+**Snake** is available now. Clone this repository, then follow the steps below. Tested on **macOS Golden Gate** and **Windows 11**.
+
 **For macOS and Linux:**
 ``` bash
 cc -std=c11 colorful/src/snake.c -o snake
