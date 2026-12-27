@@ -19,7 +19,7 @@ const char *const ko_KR[TEXT_COUNT] = {
 [LAM_STD_OK] = "확인",
 [LAM_STD_CANCEL] = "취소",
 [LAM_STD_YES] = "예",
-[LAM_STD_NO] = "아니오",
+[LAM_STD_NO] = "아니요",
 [LAM_STD_SAVE] = "저장",
 [LAM_STD_LOAD] = "불러오기",
 [LAM_STD_DELETE] = "삭제",
@@ -55,7 +55,7 @@ const char *const ko_KR[TEXT_COUNT] = {
 [LAM_MAGPASS_ACCESS_FAILED_JAMMED] = "파일을 열 수 없습니다. 파일이 저장되지 않습니다.",
 [LAM_MAGPASS_ISSUE] = "새 MagPass 발행",
 [LAM_MAGPASS_ISSUE_NAME] = "이름을 입력하세요.",
-[LAM_MAGPASS_ISSUE_NAME_DESC] = "이름을 입력하세요.",
+[LAM_MAGPASS_ISSUE_NAME_DESC] = "영문자(A~Z, a~z)와 숫자(0~9)만 사용하세요. 한글은 깨질 수 있습니다.",
 [LAM_MAGPASS_ISSUE_FAILED] = "MagPass 발행에 실패했습니다.",
 
 [LAM_HIGHSCORE] = "최고 점수",
@@ -85,6 +85,10 @@ const char *const ko_KR[TEXT_COUNT] = {
 [LAM_TOSTART] = "PRESS [SPACE] OR [ENTER] TO START",
 [LAM_TOSTART_MACOS] = "PRESS [SPACE] OR [RETURN] TO START",
 
+[LAM_MENU_NEWGAME] = "START",
+[LAM_MENU_CONTINUE] = "CONTINUE",
+[LAM_MENU_HOWTOPLAY] = "HOW TO PLAY",
+
 [LAM_TUI_SCREENADJUST_EDGE] = "O",
 [LAM_TUI_SCREENADJUST_LINE_VERTICAL] = "|",
 [LAM_TUI_SCREENADJUST_LINE_HORIZONTAL] = "-",
@@ -102,7 +106,7 @@ const char *const ko_KR[TEXT_COUNT] = {
 [LAM_MULTIPLAYER_MSG_LEAVE] = "님이 게임에서 나갔습니다.",
 
 [LAM_SEEDCUSTOM] = "시드를 입력하세요.",
-[LAM_SEEDINVALID] = "유효하지 않은 시드입니다. 기본 시드가 적용됩니다.",
+[LAM_SEEDINVALID] = "유효하지 않은 시드입니다. 무작위 시드가 적용됩니다.",
 
 // ----------------------------------------------------------------------------------------------------------
 
@@ -177,7 +181,7 @@ const char *const ko_KR[TEXT_COUNT] = {
 [SNAKE_HOWTOPLAY_0] = "뱀을 조작하여 장애물과 벽을 피해 먹이를 먹는 게임입니다.",
 [SNAKE_HOWTOPLAY_1] = "먹이를 먹으면 꼬리가 길어집니다. 꼬리에 부딪히면 안 됩니다!",
 [SNAKE_HOWTOPLAY_2] = "오랫동안 살아남으세요!",
-[SNAKE_HOWTOPLAY_3] = "\"u\": Move up\n\"d\": Move down\n\"l\": Move to the left\n\"r\": Move to the right",
+[SNAKE_HOWTOPLAY_3] = "\"w\": Move up\n\"a\": Move to the left\n\"s\": Move down\n\"d\": Move to the right",
 
 [SNAKE_PARAM_HEAD_SHAPE] = "머리 모양",
 [SNAKE_PARAM_HEAD_COL] = "머리 색상",

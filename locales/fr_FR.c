@@ -54,8 +54,8 @@ const char *const fr_FR[TEXT_COUNT] = {
 [LAM_MAGPASS_ACCESS_FAILED_SEARCH] = "Couldn't find the file. Creating the new one.",
 [LAM_MAGPASS_ACCESS_FAILED_JAMMED] = "Impossible d'ouvrir le fichier. Il ne sera pas sauvegardé.",
 [LAM_MAGPASS_ISSUE] = "Issue New MagPass",
-[LAM_MAGPASS_ISSUE_NAME] = "Enter the name.",
-[LAM_MAGPASS_ISSUE_NAME_DESC] = "Enter the name.",
+[LAM_MAGPASS_ISSUE_NAME] = "Saisissez votre nom.",
+[LAM_MAGPASS_ISSUE_NAME_DESC] = "Utilisez uniquement des lettres sans accent (A-Z, a-z) et des chiffres (0-9).",
 [LAM_MAGPASS_ISSUE_FAILED] = "Failed to issue MagPass",
 
 [LAM_HIGHSCORE] = "Meilleur score",
@@ -85,6 +85,10 @@ const char *const fr_FR[TEXT_COUNT] = {
 [LAM_TOSTART] = "PRESS [SPACE] OR [ENTER] TO START",
 [LAM_TOSTART_MACOS] = "PRESS [SPACE] OR [RETURN] TO START",
 
+[LAM_MENU_NEWGAME] = "START",
+[LAM_MENU_CONTINUE] = "CONTINUE",
+[LAM_MENU_HOWTOPLAY] = "HOW TO PLAY",
+
 [LAM_TUI_SCREENADJUST_EDGE] = "O",
 [LAM_TUI_SCREENADJUST_LINE_VERTICAL] = "|",
 [LAM_TUI_SCREENADJUST_LINE_HORIZONTAL] = "-",
@@ -101,8 +105,8 @@ const char *const fr_FR[TEXT_COUNT] = {
 [LAM_MULTIPLAYER_MSG_ENTER] = " a rejoint la partie.",
 [LAM_MULTIPLAYER_MSG_LEAVE] = " a quitté la partie.",
 
-[LAM_SEEDCUSTOM] = "Saisissez la graine.",
-[LAM_SEEDINVALID] = "Graine invalide. Utilisation de la graine par défaut.",
+[LAM_SEEDCUSTOM] = "Saisissez une graine.",
+[LAM_SEEDINVALID] = "Graine invalide. Utilisation de la graine aléatoire.",
 
 // ----------------------------------------------------------------------------------------------------------
 
@@ -177,7 +181,7 @@ const char *const fr_FR[TEXT_COUNT] = {
 [SNAKE_HOWTOPLAY_0] = "Contrôlez le serpent vers la nourriture en évitant les murs et les obstacles.",
 [SNAKE_HOWTOPLAY_1] = "Chaque bouchée allonge sa queue. Ne la percutez pas !",
 [SNAKE_HOWTOPLAY_2] = "Survivez le plus longtemps possible !",
-[SNAKE_HOWTOPLAY_3] = "\"u\" : Aller vers le haut\n\"d\" : Aller vers le bas\n\"l\" : Aller à gauche\n\"r\" : Aller à droite",
+[SNAKE_HOWTOPLAY_3] = "\"w\" : Aller vers le haut\n\"a\" : Aller à gauche\n\"s\" : Aller vers le bas\n\"d\" : Aller à droite",
 
 [SNAKE_PARAM_HEAD_SHAPE] = "Forme de la tête",
 [SNAKE_PARAM_HEAD_COL] = "Couleur de la tête",

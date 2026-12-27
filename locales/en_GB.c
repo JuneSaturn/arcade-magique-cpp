@@ -54,8 +54,8 @@ const char *const en_GB[TEXT_COUNT] = {
 [LAM_MAGPASS_ACCESS_FAILED_SEARCH] = "Couldn't find the file. Creating the new one.",
 [LAM_MAGPASS_ACCESS_FAILED_JAMMED] = "Couldn't open the file. It won't be saved.",
 [LAM_MAGPASS_ISSUE] = "Issue New MagPass",
-[LAM_MAGPASS_ISSUE_NAME] = "Enter the name.",
-[LAM_MAGPASS_ISSUE_NAME_DESC] = "Enter the name.",
+[LAM_MAGPASS_ISSUE_NAME] = "Enter your name.",
+[LAM_MAGPASS_ISSUE_NAME_DESC] = "Use only English letters (A-Z, a-z) and numbers (0-9).",
 [LAM_MAGPASS_ISSUE_FAILED] = "Failed to issue MagPass",
 
 [LAM_HIGHSCORE] = "High Score",
@@ -82,7 +82,12 @@ const char *const en_GB[TEXT_COUNT] = {
 [LAM_MODE_MULTIPLAYER_P2P] = "P2P Connection",
 [LAM_MODE_MULTIPLAYER_PARTY] = "Party Play",
 
-[LAM_TOSTART] = "PRESS SPACE OR ENTER TO START",
+[LAM_TOSTART] = "PRESS [SPACE] OR [ENTER] TO START",
+[LAM_TOSTART_MACOS] = "PRESS [SPACE] OR [RETURN] TO START",
+
+[LAM_MENU_NEWGAME] = "START",
+[LAM_MENU_CONTINUE] = "CONTINUE",
+[LAM_MENU_HOWTOPLAY] = "HOW TO PLAY",
 
 [LAM_TUI_SCREENADJUST_EDGE] = "O",
 [LAM_TUI_SCREENADJUST_LINE_VERTICAL] = "|",
@@ -100,8 +105,8 @@ const char *const en_GB[TEXT_COUNT] = {
 [LAM_MULTIPLAYER_MSG_ENTER] = " has joined the game.",
 [LAM_MULTIPLAYER_MSG_LEAVE] = " has left the game.",
 
-[LAM_SEEDCUSTOM] = "Enter the seed.",
-[LAM_SEEDINVALID] = "Invalid seed. Using the default seed.",
+[LAM_SEEDCUSTOM] = "Enter a seed.",
+[LAM_SEEDINVALID] = "Invalid seed. Using a random seed.",
 
 // ----------------------------------------------------------------------------------------------------------
 
@@ -173,7 +178,7 @@ const char *const en_GB[TEXT_COUNT] = {
 [SNAKE_HOWTOPLAY_0] = "Control the snake to food while avoiding walls and obstacles.",
 [SNAKE_HOWTOPLAY_1] = "Each bite makes the tail grow longer. Don't run into it!",
 [SNAKE_HOWTOPLAY_2] = "Survive as long as you can!",
-[SNAKE_HOWTOPLAY_3] = "\"u\": Move up\n\"d\": Move down\n\"l\": Move to the left\n\"r\": Move to the right",
+[SNAKE_HOWTOPLAY_3] = "\"w\": Move up\n\"a\": Move to the left\n\"s\": Move down\n\"d\": Move to the right",
 
 [SNAKE_PARAM_HEAD_SHAPE] = "Head Shape",
 [SNAKE_PARAM_HEAD_COL] = "Head Colour",
