@@ -9,7 +9,7 @@
     SNAKE from MAGIC ARCADE: COLORFUL CONSOLE EDITION
     Version 0.1.2
     
-    Modified on December 25, 2026
+    Modified on December 27, 2026
     by June Sugg
 
 -------------------------------------------------------------------------------------------------------*/
@@ -137,10 +137,10 @@ typedef struct MoveCommand {
 } MoveCommand;
 
 static const MoveCommand MOVE_COMMANDS[] = {
-    { "up",    "u",  0, -1, DIR_UP,    "MOVING UP..."           },
-    { "down",  "d",  0,  1, DIR_DOWN,  "MOVING DOWN..."         },
-    { "left",  "l", -1,  0, DIR_LEFT,  "MOVING TO THE LEFT..."  },
-    { "right", "r",  1,  0, DIR_RIGHT, "MOVING TO THE RIGHT..." },
+    { "up",    "w",  0, -1, DIR_UP,    "MOVING UP..."           },
+    { "down",  "s",  0,  1, DIR_DOWN,  "MOVING DOWN..."         },
+    { "left",  "a", -1,  0, DIR_LEFT,  "MOVING TO THE LEFT..."  },
+    { "right", "d",  1,  0, DIR_RIGHT, "MOVING TO THE RIGHT..." },
 };
 
 const char* wall            = ANSI_COLOR_BG_WHITE " " ANSI_RESET;
@@ -180,6 +180,9 @@ void clear_screen() {
 -------------------------------------------------------------------------------------------------------*/
 static void enable_ansi(void) {
 #ifdef _WIN32
+    // Print UTF-8 text correctly
+    SetConsoleOutputCP(CP_UTF8);
+
     // Make older Windows consoles interpret ANSI escape codes as well
     HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD mode = 0;
@@ -455,6 +458,7 @@ void set_seed(int mode) {
 void show_title() {
     clear_screen();
     printf("\n\n\n\n\n\n");
+    printf("%s%s", ANSI_BOLD, ANSI_COLOR_BLUE);
     printf(
         "     SSSSS  NN   N    AA    K    K  EEEEEE\n"
         "    S       N N  N   A  A   K   K   E     \n"
@@ -462,6 +466,7 @@ void show_title() {
         "         S  N   NN  A    A  K   K   E     \n"
         "    SSSSS   N    N  A    A  K    K  EEEEEE\n"
     );
+    printf("%s", ANSI_RESET);
     printf("\n    Magic Arcade");
     printf("\n\n\n    Created by June Saturn");
     printf("\n\n\n\n\n\n\n\n\n\n    Type anything and press [Enter] to start: ");
