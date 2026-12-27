@@ -14,22 +14,35 @@
 
 -------------------------------------------------------------------------------------------------------*/
 
+// Suppress MSVC security warnings
 #define _CRT_SECURE_NO_WARNINGS
 
+// Include the required headers
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
 #include <ctype.h>
 #include <string.h>
 #include <time.h>
+#include "../../locales/locale.h"
 
+// Platform-specific headers (Windows / macOS, Linux)
 #ifdef _WIN32
 #include <windows.h>
+#include <conio.h>
 #ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
 #define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
 #endif
+#else
+#include <termios.h>
+#include <unistd.h>
 #endif
 
+
+/*-------------------------------------------------------------------------------------------
+    Macros
+-------------------------------------------------------------------------------------------*/
+// ANSI escape codes
 #define ANSI_RESET                 "\033[0m"
 #define ANSI_BOLD                  "\033[01m"
 #define ANSI_ITALIC                "\033[3m"
@@ -69,6 +82,10 @@
 #define ANSI_INVERT_REMOVE         "\033[27m"
 #define ANSI_STRIKEOUT_REMOVE      "\033[29m"
 
+// System
+#define THIS_VERSION     "v0.1.2"
+
+// Units
 #define DIR_UP           90
 #define DIR_LEFT         180
 #define DIR_DOWN         270
@@ -79,6 +96,7 @@
 #define DIR_BOTTOM_RIGHT 315
 #define OBSTACLE_MAX_QTY 20
 
+// Gameboard
 #define GAMEBOARD_MIN_W    5
 #define GAMEBOARD_MIN_H    5
 #define GAMEBOARD_MAX_W    64
@@ -87,6 +105,7 @@
 #define GAMEBOARD_BUF_SIZE (GAMEBOARD_MAX_W * GAMEBOARD_MAX_H * CELL_MAX_BYTES + GAMEBOARD_MAX_H + 1)
 #define SNAKE_MAX_LENGTH   ((GAMEBOARD_MAX_W - 2) * (GAMEBOARD_MAX_H - 2))
 
+// Seed
 #define SEED_BY_TIME 1
 #define SEED_CUSTOM  2
 
@@ -152,6 +171,9 @@ const char* evil_snake_body = ANSI_COLOR_BG_MAGENTA ANSI_COLOR_BLACK "," ANSI_RE
 const char* food            = ANSI_COLOR_CYAN "8" ANSI_RESET;
 const char* obstacle        = ANSI_COLOR_BLUE "^" ANSI_RESET;
 const char* fainted         = ANSI_COLOR_RED  "x" ANSI_RESET;
+
+// Language
+Locale locale = EN_US;
 
 unsigned int seed;
 // TODO: Add something
@@ -263,8 +285,59 @@ static const char *cell_at(const Game *g, const Setting *s, int x, int y) {
     if (y == 1 || y == g->gameboard_height || x == 1 || x == g->gameboard_width) return wall;
     return space;
 }
+/* --- End of 1-3 --- */
 
 
+/*-------------------------------------------------------------------------------------------
+    1-4. Key Input
+-------------------------------------------------------------------------------------------*/
+#ifdef _WIN32
+void key_init() {}
+void key_end() {}
+int key_get() {
+    int c;
+    if (!_kbhit()) return 0;
+    c = _getch();
+    if (c == 0 || c == 224) {
+        switch (_getch()) { case 72: return 'U'; case 80: return 'D';
+                            case 75: return 'L'; case 77: return 'R'; }
+        return 0;
+    }
+    return c;
+}
+#else
+static struct termios orig;
+
+void key_init() {
+    struct termios t;
+    tcgetattr(0, &orig); t = orig;
+
+    // Turn off ICANON and ECHO; keep ISIG on so Ctrl+C still works
+    t.c_lflag &= ~(ICANON | ECHO);
+
+    // Non-blocking: read() returns immediately even if no key is pressed
+    t.c_cc[VMIN] = 0; t.c_cc[VTIME] = 0;
+
+    // Apply the new settings
+    tcsetattr(0, TCSANOW, &t);
+}
+
+void key_end() { 
+    tcsetattr(0, TCSANOW, &orig);
+}
+
+int key_get() {
+    unsigned char c, s[2];
+    if (read(0, &c, 1) != 1) return 0;
+    if (c == 27 && read(0, s, 2) == 2 && s[0] == '[') {
+        switch (s[1]) { case 'A': return 'U'; case 'B': return 'D';
+                        case 'D': return 'L'; case 'C': return 'R'; }
+        return 0;
+    }
+    return c;
+}
+#endif
+/* --- End of 1-4 --- */
 
 
 /*-------------------------------------------------------------------------------------------------------
@@ -458,7 +531,7 @@ void set_seed(int mode) {
 void show_title() {
     clear_screen();
     printf("\n\n\n\n\n\n");
-    printf("%s%s", ANSI_BOLD, ANSI_COLOR_BLUE);
+    printf("%s%s", ANSI_BOLD, ANSI_COLOR_YELLOW);
     printf(
         "     SSSSS  NN   N    AA    K    K  EEEEEE\n"
         "    S       N N  N   A  A   K   K   E     \n"
@@ -466,11 +539,20 @@ void show_title() {
         "         S  N   NN  A    A  K   K   E     \n"
         "    SSSSS   N    N  A    A  K    K  EEEEEE\n"
     );
+    printf("\n    %s", THIS_VERSION);
     printf("%s", ANSI_RESET);
-    printf("\n    Magic Arcade");
-    printf("\n\n\n    Created by June Saturn");
-    printf("\n\n\n\n\n\n\n\n\n\n    Type anything and press [Enter] to start: ");
-    int c; while ((c = getchar()) != '\n' && c != EOF) {}
+    printf("\n\n\n\n    Magic Arcade");
+    printf("\n\n    Created by June Saturn");
+    printf("\n\n\n\n\n\n\n\n\n\n%s", locale_get(locale, LAM_TOSTART));
+    
+    key_init();
+    while(1) {
+        int key = key_get();
+        if (key == ' ' || key == '\r' || key == '\n') {
+            break;
+        }
+    }
+    key_end();
 }
 
 
