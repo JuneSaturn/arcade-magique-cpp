@@ -17,13 +17,13 @@ These projects are in early development.
 
 **For macOS and Linux:**
 ``` bash
-cc -std=c11 colorful/src/snake.c -o snake
+cc -std=c11 colorful/src/snake.c locales/*.c -o snake
 ./snake
 ```
 
 **For Windows:**
 ``` shell
-gcc -std=c11 colorful/src/snake.c -o snake.exe
+gcc -std=c11 colorful/src/snake.c locales/locale.c locales/ko_KR.c locales/en_US.c locales/en_GB.c locales/fr_FR.c locales/fr_CA.c -o snake.exe
 .\snake.exe
 ```
 Replace `gcc` with `clang` if you use Clang.
