@@ -9,8 +9,8 @@ These projects are in early development.
 
 | Edition | Status |
 | --- | --- |
-| [Colorful Console Edition](https://github.com/JuneSaturn/arcade-magique-cpp/tree/main/colorful) | 🧪 TESTING |
-| Monochrome Console Edition | ⌛ PLANNED  |
+| [Colorful Console Edition](https://github.com/JuneSaturn/arcade-magique-cpp/tree/main/colorful) | 🛠️ ONGOING |
+| [Colorful Console Edition](https://github.com/JuneSaturn/arcade-magique-cpp/tree/main/monochrome) | 🛠️ ONGOING  |
 
 ## Build
 **Snake** is available now. Clone this repository, then follow the steps below. Tested on **macOS Golden Gate** and **Windows 11**.
