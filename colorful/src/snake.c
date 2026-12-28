@@ -280,7 +280,9 @@ static const char *cell_at(const Game *g, const Setting *s, int x, int y) {
     1-4. Key Input
 -------------------------------------------------------------------------------------------*/
 #ifdef _WIN32
-void key_init() {}
+void key_init() {
+    fflush(stdout);
+}
 void key_end() {}
 int key_get() {
     int c;
@@ -611,6 +613,10 @@ void show_gameend(Game *g) {
 -------------------------------------------------------------------------------------------------------*/
 #ifndef SNAKE_NO_MAIN
 int main() {
+    // Draw each frame at once
+    setvbuf(stdout, NULL, _IOFBF, 65536);
+
+    // Enable UTF-8 output and ANSI escape codes on Windows
     enable_ansi();
 
     // Set the seed for random number generation
