@@ -297,6 +297,9 @@ int key_get() {
 static struct termios orig;
 
 void key_init() {
+    // Show any buffered text before waiting for input
+    fflush(stdout);
+    
     struct termios t;
     tcgetattr(0, &orig); t = orig;
 
@@ -568,6 +571,11 @@ void show_title() {
         if (key == ' ' || key == '\r' || key == '\n') {
             break;
         }
+        #ifdef _WIN32
+            Sleep(10);
+        #else
+            usleep(10000);
+        #endif
     }
     key_end();
 }
@@ -582,6 +590,11 @@ void show_gameend(Game *g) {
         if (key == ' ' || key == '\r' || key == '\n') {
             break;
         }
+        #ifdef _WIN32
+            Sleep(10);
+        #else
+            usleep(10000);
+        #endif
     }
     key_end();
 
