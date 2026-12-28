@@ -26,4 +26,14 @@ cc -std=c11 colorful/src/snake.c locales/*.c -o snake
 gcc -std=c11 colorful/src/snake.c locales/locale.c locales/ko_KR.c locales/en_US.c locales/en_GB.c locales/fr_FR.c locales/fr_CA.c -o snake.exe
 .\snake.exe
 ```
-Replace `gcc` with `clang` if you use Clang.
+
+To build with the icon and metadata, use the Windows resource file (`.rc`):
+``` shell
+windres colorful/res/snake.rc -o snake_res.o
+gcc -std=c11 colorful/src/snake.c locales/locale.c locales/ko_KR.c locales/en_US.c locales/en_GB.c locales/fr_FR.c locales/fr_CA.c snake_res.o -o snake.exe
+.\snake.exe
+```
+
+* Replace `gcc` with `clang` if you use Clang from MSYS2.
+* For the Monochrome edition, replace `colorful` with `monochrome` in both commands.
+* Add `-O2 -static -s` to the `gcc` command to make a smaller, standalone build. (e.g., `gcc -std=c11 -O2 -static -s colorful/src/snake.c ...`)
