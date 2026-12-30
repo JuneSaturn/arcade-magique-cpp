@@ -21,12 +21,14 @@
     MAGIC ARCADE CORE (KEYBOARD INPUT): COLORFUL CONSOLE EDITION
     Prototype Version
     
-    Modified on December 27, 2026
+    Modified on December 30, 2026
     by June Sugg
 
 ---------------------------------------------------------------------------------------------*/
 
 #include <stdio.h>
+
+#include "keyinput.h"
 
 #ifdef _WIN32
 void key_init() {
