@@ -9,7 +9,7 @@
     SNAKE from MAGIC ARCADE: MONOCHROME CONSOLE EDITION
     Version 0.1.3
     
-    Modified on December 28, 2026
+    Modified on December 30, 2026
     by June Sugg
 
 -------------------------------------------------------------------------------------------------------*/
@@ -110,15 +110,15 @@ typedef struct Setting {
     bool obstacles_altered;
 } Setting;
 
-const char* wall            = "■" ;
-const char* space           = "_" ;
-const char* snake_head      = "O" ;
-const char* snake_body      = "o" ;
-const char* evil_snake_head = "V" ;
-const char* evil_snake_body = "v" ;
-const char* food            = "8" ;
-const char* obstacle        = "^" ;
-const char* fainted         = "x" ;
+const char* wall            = "#";
+const char* space           = "_";
+const char* snake_head      = "O";
+const char* snake_body      = "o";
+const char* evil_snake_head = "V";
+const char* evil_snake_body = "v";
+const char* food            = "8";
+const char* obstacle        = "^";
+const char* fainted         = "x";
 
 // Language
 Locale locale = EN_US;
