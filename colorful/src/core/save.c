@@ -1,3 +1,31 @@
+/*---------------------------------------------------------------------------------------------
+
+    L     '    AA    RRRRR    CCCCC    AA    DDDDD   EEEEEE
+    L         A  A   R    R  C        A  A   D    D  E
+    L        AAAAAA  RRRRR   C       AAAAAA  D    D  EEEEE
+    L        A    A  R    R  C       A    A  D    D  E
+    LLLLLL   A    A  R    R   CCCCC  A    A  DDDDD   EEEEEE
+
+    MM   MM    AA     GGGGG    III    QQQQ   U    U  EEEEEE
+    MM   MM   A  A   G          I    Q    Q  U    U  E
+    M M M M  AAAAAA  G  GGG     I    Q  Q Q  U    U  EEEEE
+    M  M  M  A    A  G    G     I    Q   QQ  U    U  E
+    M     M  A    A   GGGGG    III    QQQ QQ  UUUU   EEEEEE
+
+     CCCCC    OOOO   RRRRR   EEEEEE
+    C        O    O  R    R  E
+    C        O    O  RRRRR   EEEEE
+    C        O    O  R   R   E
+     CCCCC    OOOO   R    R  EEEEEE
+    
+    MAGIC ARCADE CORE (SAVE AND LOAD): COLORFUL CONSOLE EDITION
+    Prototype Version
+    
+    Modified on December 30, 2026
+    by June Sugg
+
+---------------------------------------------------------------------------------------------*/
+
 // Include the required headers
 #include <stdio.h>
 #include <stdlib.h>
