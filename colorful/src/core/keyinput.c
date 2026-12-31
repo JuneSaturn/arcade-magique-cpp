@@ -21,20 +21,29 @@
     MAGIC ARCADE CORE (KEYBOARD INPUT): COLORFUL CONSOLE EDITION
     Prototype Version
     
-    Modified on December 30, 2026
+    Modified on December 31, 2026
     by June Sugg
 
 ---------------------------------------------------------------------------------------------*/
 
 #include <stdio.h>
-
 #include "keyinput.h"
+
+#ifdef _WIN32
+#include <conio.h>
+#else
+#include <termios.h>
+#include <unistd.h>
+#endif
 
 #ifdef _WIN32
 void key_init() {
     fflush(stdout);
 }
+
+// Unused on Windows
 void key_end() {}
+
 int key_get() {
     int c;
     if (!_kbhit()) return 0;
