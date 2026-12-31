@@ -21,7 +21,7 @@
     MAGIC ARCADE CORE (SAVE AND LOAD): COLORFUL CONSOLE EDITION
     Prototype Version
     
-    Modified on December 30, 2026
+    Modified on December 31, 2026
     by June Sugg
 
 ---------------------------------------------------------------------------------------------*/
@@ -32,6 +32,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
+#include <time.h>
 #include "../../../locales/locale.h"
 
 #include "save.h"
@@ -39,9 +40,13 @@
 void login(User *user) {
     printf("\n%s\n", locale_get(locale, LAM_MAGPASS_ACCESS));
 
+    // File pointer
+    FILE* fp = NULL;
+
     // Try to open the save file
     fp = fopen("savedata.dat", "rb");
 
+    // Check if the file failed to open
     if (fp == NULL) {
         printf("\n%s\n", locale_get(locale, LAM_MAGPASS_ACCESS_FAILED_SEARCH));
     }
@@ -53,11 +58,13 @@ void login(User *user) {
         if (fread(&username_len, sizeof(int), 1, fp) == 1 &&
             username_len > 0 && username_len <= 100) {
 
-            if (user -> name != NULL && fread(user -> name, sizeof(char), username_len, fp) == (size_t)username_len && fread(user -> id, sizeof(int), 1, fp) == 1) {
+            if (user -> name != NULL && fread(&user -> name, sizeof(char), username_len, fp) == (size_t)username_len && fread(&user -> id, sizeof(int), 1, fp) == 1) {
                 user -> name[username_len - 1] = '\0'; // Guarantee a terminator even if the file is corrupted
                 ok = true;
             }
         }
+
+        // Close the file stream
         fclose(fp);
         fp = NULL;
 
@@ -67,7 +74,6 @@ void login(User *user) {
         }
 
         // If reading failed
-        free(user -> name);
         printf("\n\aYou should create a new save data.\n");
 
     }
@@ -122,4 +128,35 @@ void login(User *user) {
     fclose(fp);
     fp = NULL;
     // Do not free user -> name here; it is freed once at the end of main
+}
+
+void save_record_as_text(const char *contents, SaveFormat format) {
+    // File pointer
+    FILE* fp = NULL;
+
+    // Get the current local time
+    time_t timer = time(NULL);
+    struct tm* t = localtime(&timer);
+
+    // Build the file name from the time
+    char stamp[32];
+    char filename[100];
+    const char *ext = (format == FORMAT_MARKDOWN) ? "md" : "txt";
+    strftime(filename, sizeof(filename), "%Y-%m-%d_%H%M%S", t);
+    snprintf(filename, sizeof(filename), "%s.%s", stamp, ext);
+
+    // Open the file in write ("w") mode
+    fp = fopen(filename, "w");
+
+    // If the file stream is NULL
+    if (fp == NULL) {
+        printf("%s\n", locale_get(locale, LAM_MAGPASS_ACCESS_FAILED_JAMMED));
+    }
+    // Otherwise, write the file
+    else {
+        fprintf(fp, "%s", contents);
+
+        // Close the file
+        fclose(fp);
+    }
 }
