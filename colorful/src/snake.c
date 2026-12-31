@@ -7,9 +7,9 @@
     SSSSS   N    N  A    A  K    K  EEEEEE
   
     SNAKE from MAGIC ARCADE: COLORFUL CONSOLE EDITION
-    Version 0.1.3
+    Version 0.1.4
     
-    Modified on December 28, 2026
+    Modified on December 31, 2026
     by June Sugg
 
 -------------------------------------------------------------------------------------------------------*/
@@ -24,10 +24,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <ctype.h>
 #include <string.h>
 #include <time.h>
 #include "../../locales/locale.h"
+#include "core/keyinput.h"
+#include "core/save.h"
 
 // Platform-specific headers (Windows / macOS, Linux)
 #ifdef _WIN32
@@ -274,63 +277,6 @@ static const char *cell_at(const Game *g, const Setting *s, int x, int y) {
     return space;
 }
 /* --- End of 1-3 --- */
-
-
-/*-------------------------------------------------------------------------------------------
-    1-4. Key Input
--------------------------------------------------------------------------------------------*/
-#ifdef _WIN32
-void key_init() {
-    fflush(stdout);
-}
-void key_end() {}
-int key_get() {
-    int c;
-    if (!_kbhit()) return 0;
-    c = _getch();
-    if (c == 0 || c == 224) {
-        switch (_getch()) { case 72: return 'U'; case 80: return 'D';
-                            case 75: return 'L'; case 77: return 'R'; }
-        return 0;
-    }
-    return c;
-}
-#else
-static struct termios orig;
-
-void key_init() {
-    // Show any buffered text before waiting for input
-    fflush(stdout);
-    
-    struct termios t;
-    tcgetattr(0, &orig); t = orig;
-
-    // Turn off ICANON and ECHO; keep ISIG on so Ctrl+C still works
-    t.c_lflag &= ~(ICANON | ECHO);
-
-    // Non-blocking: read() returns immediately even if no key is pressed
-    t.c_cc[VMIN] = 0; t.c_cc[VTIME] = 0;
-
-    // Apply the new settings
-    tcsetattr(0, TCSANOW, &t);
-}
-
-void key_end() { 
-    tcsetattr(0, TCSANOW, &orig);
-}
-
-int key_get() {
-    unsigned char c, s[2];
-    if (read(0, &c, 1) != 1) return 0;
-    if (c == 27 && read(0, s, 2) == 2 && s[0] == '[') {
-        switch (s[1]) { case 'A': return 'U'; case 'B': return 'D';
-                        case 'D': return 'L'; case 'C': return 'R'; }
-        return 0;
-    }
-    return c;
-}
-#endif
-/* --- End of 1-4 --- */
 
 
 /*-------------------------------------------------------------------------------------------------------
@@ -657,6 +603,9 @@ int main() {
         if (flag == 1) break;
     }
 
+    char record_buffer[1024];
+    snprintf(record_buffer, sizeof(record_buffer), "Length: %d\nMoves: %d\n", game.snake_length, game.moves),
+    save_record_as_text(record_buffer, FORMAT_TXT);
     show_gameend(&game);
 
     // End the program
